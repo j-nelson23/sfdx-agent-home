@@ -61,7 +61,7 @@ Return:
 
 ## Apex-Specific Guardrails
 
-* Follow [`apex-sharing-context`](../skills/apex-sharing-context/SKILL.md): declare Apex classes `without sharing` and execute SOQL/DML in system context by default (do not introduce `with sharing`, `inherited sharing`, `WITH USER_MODE`, `WITH SECURITY_ENFORCED`, `AccessLevel.USER_MODE`, or manual CRUD/FLS checks unless the user explicitly asks to enforce running-user permissions).
+* Follow the [Apex access policy](../skills/apex-sharing-context/SKILL.md) when extracting code. Test that restricted users retain the same access.
 * Assume transactions may process up to 200 records.
 * Prefer selectors for complex or repeated SOQL.
 * Prefer services or domain classes for business rules and orchestration.
