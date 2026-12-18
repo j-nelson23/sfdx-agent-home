@@ -11,11 +11,23 @@ requires explicit approval for that specific deployment.
 
 ## Environment targeting
 
-| Environment | Examples | Agent may deploy? |
-| --- | --- | --- |
-| Default non-production org | Configured `target-org` sandbox or scratch org (e.g., dev, QA, staging) | **Yes — default target** (after verifying it is not production) |
-| Other named sandboxes | Shared or higher sandboxes (e.g., integration, UAT, full-copy) | Only when the user explicitly names that org for the current task |
-| Production | Any production org (`isSandbox: false` and `isScratch: false`) | **Never without an explicit request** (see below) |
+**Approved implicit non-production org ID:** unset (ask for a named target).
+
+- Use the target named for this task. Without one, `sf config get target-org`
+  only identifies a candidate. Require its verified ID to match the approved
+  implicit ID above. If unset, absent or mismatched, stop and ask. Shared or
+  higher environments such as UAT and full-copy always require explicit naming,
+  even if configured as the CLI default or mistakenly listed above.
+- Resolve the candidate with `sf org list --all --json`. Identify a single
+  connected org and username. Independently query the live org with
+  `sf data query --target-org <username> --query "SELECT Id, IsSandbox FROM Organization" --json`.
+  Compare the returned ID with the resolved org ID and intended target using
+  consistent 18-character IDs. Verify scratch orgs against a matching active
+  scratch entry; otherwise require `IsSandbox = true` for sandbox operations.
+- If identity, type or authorization is missing, ambiguous or contradictory,
+  stop. Treat a non-sandbox without verified scratch status as production for
+  approval purposes. Never infer type from an alias. For confirmed production,
+  require the production rules below; never promote an implicit target.
 
 ## Authentication (CLI)
 
@@ -35,17 +47,10 @@ Follow the authentication rules in [AGENTS.md](../../../AGENTS.md):
 
 ## Rules
 
-1. **Always verify the target org is non-production.** Before any deploy,
-   validate, destructive change, or writing anonymous Apex, verify the resolved
-   org via `sf org display --target-org <alias> --json` (or `sf config get target-org`)
-   and confirm it is a sandbox or scratch org — never assume an alias or default
-   `target-org` is safe without checking.
-2. **Default to the configured non-production org.** When the user asks to
-   "deploy" without naming an org, use their configured default non-production
-   sandbox or scratch org. If no default non-production org is configured (or if
-   the default points to production), stop and ask which sandbox/scratch org to
-   target. Deploy to other named sandboxes (e.g., UAT, full-copy) only when the
-   user explicitly names them for the current task — earlier tasks don't count.
+1. **Verify identity and environment** using the steps above before every write,
+   validation or cancellation, including destructive changes and anonymous Apex.
+2. **Bind the operation** to the verified username with `--target-org`. Never
+   silently switch targets. Repeat verification if the identity changes.
 3. **Production is strictly gated.** Never run any command that targets a
    production org unless the user explicitly asks for that production action in
    the current request. This covers `sf project deploy start`,

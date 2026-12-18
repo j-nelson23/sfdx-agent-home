@@ -33,36 +33,10 @@ the summary.
 
 ## Org targeting & deployment rules
 
-Before any `sf project deploy`, validate, quick deploy, cancel, or destructive
-change, follow the
-[`salesforce-deployments`](.github/skills/salesforce-deployments/SKILL.md)
-skill.
-
-| Environment | Examples | Agent may deploy? |
-| --- | --- | --- |
-| Default non-production org | Configured `target-org` sandbox or scratch org (e.g., dev, QA, staging) | **Yes — default target** (verify it is not production first) |
-| Other named sandboxes | Shared/higher sandboxes (e.g., integration, UAT, full-copy) | Only when explicitly named for the current task |
-| Production | Any production org (`isSandbox: false` and `isScratch: false`) | **Never** without an explicit request in the current turn |
-
-**Hard rules:**
-
-- **Verify before deploying:** Always confirm the resolved target org is a
-  sandbox or scratch org (not production) before running any write/deploy
-  command. If no non-production org is configured or named, ask the user which
-  sandbox/scratch org to target.
-- **Target only the intended non-production org:** Deploy to the user's
-  configured default dev sandbox/scratch org by default. Target other named
-  sandboxes (such as UAT or full-copy) only when the user explicitly names them
-  for the current task.
-- **Never** deploy, validate, quick deploy, cancel, run destructive changes, or
-  run writing anonymous Apex in **production** without an explicit request in
-  the current turn. Production releases go through your CI/CD pipeline unless
-  the user explicitly approves a specific local deployment to production under
-  the skill's production checklist. (Read-only production queries, retrieves,
-  and `deploy report` checks are fine.)
-- **Never quick deploy** (`sf project deploy quick`) to any org.
-- If approval is needed and the user is unavailable, stop and report — never
-  fall back to deploying to production.
+Before deployment, validation, cancellation, destructive changes or data
+writes, follow the [salesforce-deployments](.github/skills/salesforce-deployments/SKILL.md)
+skill. A CLI default is not authorization. If verification or approval is
+missing, stop and ask. Never quick deploy to any org.
 
 ## Authentication & Git workflow
 
@@ -108,15 +82,14 @@ asking) for:
 
 - Local code and metadata changes.
 - Deployments, validations, destructive changes, and data manipulation
-  (inserts/updates/deletes, data loads, writing anonymous Apex) in the user's
-  confirmed **development / default non-production** sandbox or scratch org.
+  (including writing anonymous Apex) only in the verified non-production org
+  authorized by the deployment skill.
 - Commits and pushes to an **existing** feature branch or open pull request.
 
 **Always wait for an explicit answer** (never auto-select) for:
 
-- Deployments or data manipulation in shared/higher sandboxes (e.g., UAT,
-  full-copy) not explicitly named for the current task, and **anything that
-  writes to or deploys to production**.
+- Any sandbox or scratch org not authorized under the deployment skill,
+  and **anything that writes to or deploys to production**.
 - Any quick deploy (always prohibited).
 - Creating new branches or pull requests, merging, pushing to the default or
   release branches, force pushes, or rewriting git history.
@@ -132,14 +105,7 @@ asking) for:
 - **Bulk-safe:** Design for up to 200 records per transaction; no SOQL/DML in
   loops; no per-record async jobs; avoid recursion and unnecessary updates.
 - **Sharing & execution context:** Follow the
-  [`apex-sharing-context`](.github/skills/apex-sharing-context/SKILL.md) skill:
-  declare all Apex classes **`without sharing`** and execute SOQL/DML in
-  **system context** by default (no `WITH USER_MODE`, `WITH SECURITY_ENFORCED`,
-  `AccessLevel.USER_MODE`, `Security.stripInaccessible`, or manual CRUD/FLS
-  checks; use `WITH SYSTEM_MODE` / `AccessLevel.SYSTEM_MODE` when specifying an
-  explicit access mode). Apply `with sharing` / `inherited sharing` and explicit
-  CRUD/FLS enforcement **only** when the user explicitly states they want the
-  running user's permissions applied.
+  [`apex-sharing-context`](.github/skills/apex-sharing-context/SKILL.md) skill.
 - **Reliability:** No swallowed exceptions, ignored partial-DML failures, or
   hard-coded record IDs. Prefer existing handlers, selectors, and services over
   new frameworks.
@@ -246,7 +212,7 @@ skill:
 | Skill | Use for |
 | --- | --- |
 | [`salesforce-deployments`](.github/skills/salesforce-deployments/SKILL.md) | Any deploy, validate, quick deploy, cancel, or destructive change |
-| [`apex-sharing-context`](.github/skills/apex-sharing-context/SKILL.md) | Apex `without sharing` and system-context defaults (overrides external `sf-skills`) |
+| [`apex-sharing-context`](.github/skills/apex-sharing-context/SKILL.md) | Apex access policy by entry point and refactoring guidance |
 | [`salesforce-admin-standards`](.github/skills/salesforce-admin-standards/SKILL.md) | Fields, FLS, profiles, permission sets, validation rules, Flows, Lightning pages |
 
 ### External Salesforce skills (`forcedotcom/sf-skills`)
@@ -275,6 +241,4 @@ list of installed skills):
 > All deployment skills remain subject to the
 > [Org targeting & deployment rules](#org-targeting--deployment-rules) above,
 > and all Apex/SOQL skills remain subject to the
-> [`apex-sharing-context`](.github/skills/apex-sharing-context/SKILL.md) rule
-> (`without sharing` and system context by default unless the user explicitly
-> asks to apply running-user permissions).
+> [`apex-sharing-context`](.github/skills/apex-sharing-context/SKILL.md) policy.

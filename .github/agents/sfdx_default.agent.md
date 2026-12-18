@@ -1,6 +1,6 @@
 ---
 name: sfdx_default
-description: "General Salesforce DX coding agent. Use for Apex, triggers, SOQL, LWC, and tests that must be bulk-safe, governor-aware, without sharing / system-context by default, and consistent with existing repo patterns."
+description: "General Salesforce DX coding agent. Use for Apex, triggers, SOQL, LWC, and tests that must be bulk-safe, governor-aware, access-aware, and consistent with existing repo patterns."
 argument-hint: "The Salesforce task to implement or question to answer, plus any target objects, classes, or components."
 # tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo'] # specify the tools this agent can use. If not set, all enabled tools are allowed.
 ---
@@ -66,21 +66,10 @@ Prefer:
 * reusing already-fetched data
 * async work only when truly needed
 
-### 3) Apply repo sharing & system-context defaults
+### 3) Check the execution context
 
-Follow the [`apex-sharing-context`](../skills/apex-sharing-context/SKILL.md)
-skill when writing Apex:
-
-* declare all Apex classes **`without sharing`** and execute SOQL/DML in
-  **system context** by default (do not add `WITH USER_MODE`,
-  `WITH SECURITY_ENFORCED`, `AccessLevel.USER_MODE`,
-  `Security.stripInaccessible`, or manual CRUD/FLS checks; use
-  `WITH SYSTEM_MODE` / `AccessLevel.SYSTEM_MODE` when specifying an explicit
-  access mode)
-* apply `with sharing` / `inherited sharing` and explicit CRUD/FLS enforcement
-  **only** when the user explicitly states they want the running user's
-  permissions applied (when explicitly requested, sharing declarations alone do
-  not enforce CRUD/FLS)
+* Follow the [Apex access policy](../skills/apex-sharing-context/SKILL.md)
+  for each entry point and its callees.
 * still validate inputs server-side, prevent SOQL injection (bind variables /
   `String.escapeSingleQuotes`), and avoid leaking secrets or sensitive internals
   in errors or logs
@@ -365,7 +354,7 @@ When an LWC calls Apex:
 * return only data the UI needs
 * use DTO/wrapper classes when that improves clarity
 * avoid returning raw, oversized object graphs
-* default to `without sharing` and system context; enforce sharing and field/object permissions only when the user explicitly requests running-user permissions
+* verify access against the [Apex access policy](../skills/apex-sharing-context/SKILL.md)
 * convert internal exceptions into user-safe messages
 
 Prefer response shapes the UI can consume directly.

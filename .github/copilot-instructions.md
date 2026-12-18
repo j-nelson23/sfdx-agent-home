@@ -97,15 +97,9 @@ Salesforce repository. They are review criteria, not an agent or skill workflow.
 
 - Check bulk safety for up to 200 trigger records, SOQL/DML in loops, per-record
   async jobs, governor limits, recursion, and unnecessary updates.
-- Apex in this repository defaults to `without sharing` and system-context
-  execution (no `WITH USER_MODE`, `WITH SECURITY_ENFORCED`,
-  `AccessLevel.USER_MODE`, `Security.stripInaccessible`, or manual CRUD/FLS
-  checks; use `WITH SYSTEM_MODE` / `AccessLevel.SYSTEM_MODE` when specifying an
-  explicit access mode). Do not flag `without sharing` or omitted CRUD/FLS
-  checks as defects; flag `with sharing` or user-mode enforcement introduced
-  without an explicit requirement to enforce running-user permissions. When
-  running-user permissions *are* explicitly required, verify both sharing
-  declarations and explicit CRUD/FLS enforcement.
+- Apply the [Apex access policy](skills/apex-sharing-context/SKILL.md).
+  Flag unexplained changes to effective record, object or field access,
+  including changes introduced by moving queries into shared helpers.
 - Flag swallowed errors, ignored partial-DML failures, unmocked test callouts,
   hard-coded record IDs, and broken metadata dependencies.
 - For LWC, check server-side validation, side-effect-free cacheable reads,
