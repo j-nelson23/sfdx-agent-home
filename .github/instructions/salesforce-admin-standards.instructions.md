@@ -9,7 +9,7 @@ When creating or changing declarative metadata, load and follow the
 [salesforce-admin-standards skill](../skills/salesforce-admin-standards/SKILL.md).
 
 - New fields: description `{Name} - {TICKET} - {purpose and how populated}`,
-  help text, `<businessStatus>Active</businessStatus>`.
+  help text
 - FLS on new fields: edit (read-only for formula/read-only fields) on the
   System Administrator profile (and any explicitly designated QA/admin profile);
   nothing on a minimal/blank base profile; everything else through permission
