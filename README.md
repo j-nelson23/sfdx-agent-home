@@ -1,8 +1,11 @@
 # Salesforce DX Agentic Starter Kit
 
-A ready-to-use, org-agnostic collection of AI coding agent instructions, custom
-agent personas, scoped guidelines, reusable skills, and pull-request review
-criteria for any Salesforce DX (`force-app/`) repository. Compatible with GitHub
+This starter kit gives AI coding agents opinionated defaults for Salesforce DX
+projects (`force-app/`). Use the instructions, custom agents, reusable skills,
+and pull request review criteria as written, or adapt them to your org’s
+permissions and release process.
+
+Compatible with GitHub
 Copilot, Claude Code, Codex, and other `AGENTS.md`-aware coding agents.
 
 ## What's Included
@@ -14,7 +17,7 @@ Copilot, Claude Code, Codex, and other `AGENTS.md`-aware coding agents.
 | `.github/agents/sfdx_default.agent.md` | General Salesforce DX coding agent (bulk-safe, governor-aware Apex/LWC/tests) |
 | `.github/agents/apex_domain_refactor.agent.md` | Refactoring agent for splitting large Apex classes into selectors, services, and helpers |
 | `.github/instructions/*.instructions.md` | Auto-applied file-scoped reminders pointing to the canonical skills |
-| `.github/skills/salesforce-deployments/SKILL.md` | Org-agnostic sandbox deployment rules, strict production approval gate, and CI/CD release path |
+| `.github/skills/salesforce-deployments/SKILL.md` | Sandbox verification by org ID, strict production approval gate, and CI/CD release path |
 | `.github/skills/apex-sharing-context/SKILL.md` | Apex access by entry point and refactoring safeguards |
 | `.github/skills/salesforce-admin-standards/SKILL.md` | Declarative metadata standards (fields, FLS, profiles, permission sets, validation rules, Flows, Lightning pages) |
 | `skills-lock.json` | Optional lockfile pinning public `forcedotcom/sf-skills` external skills |

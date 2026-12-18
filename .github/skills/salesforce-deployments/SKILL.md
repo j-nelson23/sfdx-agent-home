@@ -1,6 +1,6 @@
 ---
 name: salesforce-deployments
-description: "Use before running any sf project deploy, validate, quick, cancel, or destructive change against a Salesforce org. Enforces org-agnostic sandbox verification, the production approval gate, and the CI/CD release path. TRIGGER when deploying, validating, or releasing metadata, or when a task mentions deploying to a sandbox, scratch org, or production."
+description: "Use before running any sf project deploy, validate, quick, cancel, or destructive change against a Salesforce org. Guides agents through sandbox verification by org ID, the production approval gate, and the CI/CD release path. TRIGGER when deploying, validating, or releasing metadata, or when a task mentions deploying to a sandbox, scratch org, or production."
 ---
 
 # Salesforce Deployments
